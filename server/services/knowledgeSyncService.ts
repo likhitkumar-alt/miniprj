@@ -94,7 +94,7 @@ export async function syncRoomToKnowledge(
   }
 
   const property = await Property.findById(room.propertyId).select('name').lean();
-  const propertyName = property?.name ?? 'HavenStay PG';
+  const propertyName = property?.name ?? 'Sai Teja Gents PG';
 
   if (!room.isActive) {
     await KnowledgeChunk.deleteMany({
@@ -105,13 +105,11 @@ export async function syncRoomToKnowledge(
     return;
   }
 
-  const sourceSection = `Room ${room.roomNumber} (${room.sharingType.toUpperCase()} ${
-    room.isAC ? 'AC' : 'Non-AC'
-  })`;
+  const sourceSection = `Room ${room.roomNumber} (${room.sharingType.toUpperCase()})`;
   const title = `Room ${room.roomNumber} Pricing & Live Availability`;
   const content = `Room ${room.roomNumber} on Floor ${room.floor} at ${propertyName} is a ${
     room.sharingType
-  }-sharing ${room.isAC ? 'AC' : 'Non-AC'} room (Gender preference: ${
+  }-sharing room (Gender preference: ${
     room.genderPreference
   }). Monthly rent is ₹${room.monthlyRent.toLocaleString(
     'en-IN'

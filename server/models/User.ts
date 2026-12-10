@@ -10,6 +10,15 @@ export interface IMealOptOut {
   meals: MealSlot[];
 }
 
+export interface ILatePass {
+  date: string; // YYYY-MM-DD
+  expectedReturnTime: string;
+  reason: string;
+  passCode: string;
+  status: 'approved';
+  createdAt: Date;
+}
+
 export interface IUser extends Document {
   _id: Types.ObjectId;
   name: string;
@@ -31,6 +40,7 @@ export interface IUser extends Document {
   checkInDate?: Date | null;
   noticeEndDate?: Date | null;
   mealOptOuts: IMealOptOut[];
+  latePasses: ILatePass[];
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -49,6 +59,43 @@ const MealOptOutSchema = new Schema<IMealOptOut>(
         enum: ['breakfast', 'lunch', 'dinner'],
       },
     ],
+  },
+  { _id: false }
+);
+
+const LatePassSchema = new Schema<ILatePass>(
+  {
+    date: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/,
+    },
+    expectedReturnTime: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 30,
+    },
+    reason: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 200,
+    },
+    passCode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ['approved'],
+      default: 'approved',
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { _id: false }
 );
@@ -131,6 +178,10 @@ const UserSchema = new Schema<IUser>(
     },
     mealOptOuts: {
       type: [MealOptOutSchema],
+      default: [],
+    },
+    latePasses: {
+      type: [LatePassSchema],
       default: [],
     },
   },

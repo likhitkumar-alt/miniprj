@@ -20,7 +20,7 @@ export function AuthPage() {
 
   // First-run admin claim state
   const [adminName, setAdminName] = useState('Vikramaditya Rao');
-  const [adminEmail, setAdminEmail] = useState('admin@havenstay.in');
+  const [adminEmail, setAdminEmail] = useState('admin@saitejagentspg.in');
   const [adminPassword, setAdminPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -174,7 +174,7 @@ export function AuthPage() {
           </div>
 
           <h1 className="mt-6 font-display text-2xl font-bold text-slate-900">
-            {mode === 'login' ? 'Access your HavenStay portal' : 'Create a prospective tenant account'}
+            {mode === 'login' ? 'Access your Sai Teja Gents PG portal' : 'Create a prospective tenant account'}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             {mode === 'login'
@@ -235,7 +235,7 @@ export function AuthPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="priya.nair@havenstay.in"
+                placeholder="rohit.sharma@saitejagentspg.in"
                 required
               />
             </div>
@@ -269,9 +269,9 @@ export function AuthPage() {
           {mode === 'login' && (
             <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
               <p className="font-medium text-slate-700">Sample Resident & Guest Emails:</p>
-              <p>Admin: admin@havenstay.in</p>
-              <p>Resident: priya.nair@havenstay.in · arjun.mehta@havenstay.in</p>
-              <p>Guest: ananya.sharma@havenstay.in</p>
+              <p>Admin: admin@saitejagentspg.in</p>
+              <p>Resident: rohit.sharma@saitejagentspg.in · arjun.mehta@saitejagentspg.in</p>
+              <p>Guest: rahul.verma@saitejagentspg.in</p>
             </div>
           )}
         </Card>

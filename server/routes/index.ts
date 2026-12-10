@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
 import { connectDB, getLastDbError } from '../config/db.ts';
+import { isGeminiConfigured } from '../utils/geminiClient.ts';
 import aiRoutes from './aiRoutes.ts';
 import adminRoutes from './adminRoutes.ts';
 import authRoutes from './authRoutes.ts';
@@ -27,7 +28,7 @@ router.get('/health', async (_req: Request, res: Response) => {
     status: 'ok',
     database: dbStatus,
     dbMessage: dbStatus === 'connected' ? null : getLastDbError(),
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    geminiConfigured: isGeminiConfigured(),
     timestamp: new Date().toISOString(),
   });
 });

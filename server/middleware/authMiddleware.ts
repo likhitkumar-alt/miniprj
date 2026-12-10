@@ -39,17 +39,26 @@ export function signAuthToken(user: {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: TOKEN_TTL_SECONDS });
 }
 
+function isHttpsRequest(res: Response): boolean {
+  const req = res.req;
+  if (!req) return process.env.NODE_ENV === 'production';
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  return req.secure || forwardedProto === 'https';
+}
+
 export function setAuthCookie(res: Response, token: string): void {
-  // Emit HttpOnly; Secure; SameSite=None; Partitioned for cross-origin iframe preview compatibility
   const cookieDirectives = [
     `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
     `Max-Age=${TOKEN_TTL_SECONDS}`,
     'HttpOnly',
-    'Secure',
-    'SameSite=None',
-    'Partitioned',
   ];
+  if (isHttpsRequest(res)) {
+    // Emit Secure; SameSite=None; Partitioned for HTTPS cross-origin iframe previews
+    cookieDirectives.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    cookieDirectives.push('SameSite=Lax');
+  }
   res.append('Set-Cookie', cookieDirectives.join('; '));
 }
 
@@ -59,10 +68,12 @@ export function clearAuthCookie(res: Response): void {
     'Path=/',
     'Max-Age=0',
     'HttpOnly',
-    'Secure',
-    'SameSite=None',
-    'Partitioned',
   ];
+  if (isHttpsRequest(res)) {
+    cookieDirectives.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    cookieDirectives.push('SameSite=Lax');
+  }
   res.append('Set-Cookie', cookieDirectives.join('; '));
 }
 

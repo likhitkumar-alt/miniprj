@@ -4,10 +4,10 @@ import {
   AlertCircle,
   ArrowRight,
   BedDouble,
-  Clock,
+  Calculator,
   MapPin,
   Shield,
-  Sparkles,
+  ShieldCheck,
   Utensils,
   Wifi,
 } from 'lucide-react';
@@ -49,26 +49,19 @@ export function HomePage() {
     (roomsQuery.error instanceof Error ? roomsQuery.error.message : null);
 
   return (
-    <div className="space-y-16 pb-20">
-      {/* Database Setup Alert if MONGODB_URI isn't connected yet */}
+    <div className="space-y-12 pb-16">
       {dbUnavailable && (
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <div>
               <p className="font-semibold">MongoDB connection pending</p>
-              <p className="mt-0.5 text-amber-800">
-                {dbErrorText ? `${dbErrorText} ` : ''}
-                Ensure <code className="font-mono-tabular">MONGODB_URI</code> is set in Settings &gt;
-                Secrets and allow <code className="font-mono-tabular">0.0.0.0/0</code> in MongoDB
-                Atlas Network Access.
-              </p>
+              <p className="mt-0.5 text-amber-800">{dbErrorText}</p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Clean Empty-State Banner when DB is connected but no PG property is configured yet */}
       {!propertyQuery.isLoading && !property && !dbUnavailable && (
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
           <Card className="flex flex-col gap-4 border-teal-200 bg-teal-50/60 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -77,8 +70,8 @@ export function HomePage() {
                 No PG property configured yet
               </p>
               <p className="mt-0.5 text-sm text-slate-600">
-                Sign in or claim the owner admin account to add your real PG property, rooms,
-                weekly menu, and rulebook documents — or import a structured JSON dataset.
+                Sign in or claim the owner admin account to add your real PG property, rooms, and
+                weekly menu.
               </p>
             </div>
             <Link to="/auth" className="shrink-0">
@@ -95,8 +88,8 @@ export function HomePage() {
             <div className="space-y-4">
               <p className="text-sm font-medium text-[#0f766e]">
                 {property
-                  ? `${property.address.area}, ${property.address.city} · Managed Executive PG`
-                  : 'Koramangala 4th Block, Bengaluru · Managed Executive PG'}
+                  ? `${property.address.area}, ${property.address.city} · Managed Gents PG`
+                  : 'AECS Layout A Block, Brookefield, Bengaluru · Managed Gents PG'}
               </p>
               <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl [text-wrap:balance]">
                 Move-in ready co-living with transparent pricing and homestyle meals
@@ -108,17 +101,25 @@ export function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button size="lg" onClick={() => openTourModal()}>
+              <Link to="/rooms">
+                <Button size="lg">Browse &amp; Book Rooms</Button>
+              </Link>
+              <Button variant="outline" size="lg" onClick={() => openTourModal()}>
                 Schedule a 1-Click Tour
               </Button>
-              <Link to="/rooms">
-                <Button variant="outline" size="lg">
-                  Browse Live Rooms
+              <a
+                href={property?.googleMapsUrl || 'https://maps.app.goo.gl/ktCURhiqvwGhwMvz8'}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Button variant="ghost" size="lg">
+                  <MapPin className="h-4 w-4 text-[#0f766e]" />
+                  Directions
                 </Button>
-              </Link>
+              </a>
             </div>
 
-            {/* Proof Metrics Adjacent to Hero Claim */}
+            {/* Proof Metrics */}
             <div className="grid grid-cols-3 gap-4 border-t border-slate-200 pt-6">
               <div>
                 <p className="text-xs text-slate-500">Starting Rent</p>
@@ -146,21 +147,21 @@ export function HomePage() {
               {!heroImgFailed ? (
                 <img
                   src={property?.heroImageUrl || GENERATED_IMAGES.heroLounge}
-                  alt="HavenStay dining hall and co-working lounge"
+                  alt="Sai Teja Gents PG dining hall and lounge"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
                   className="h-full w-full object-cover"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center bg-slate-100 text-slate-500">
-                  HavenStay Executive Co-Living Lounge
+                  Sai Teja Gents PG Lounge
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        {/* Full-Width Key Highlights Strip */}
+        {/* Highlights Strip */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Wifi, title: '300 Mbps Dual-Band Wi-Fi', sub: 'Mesh node on every floor' },
@@ -168,8 +169,10 @@ export function HomePage() {
             { icon: Shield, title: '24/7 Biometric Access', sub: 'CCTV & digital late-entry pass' },
             {
               icon: MapPin,
-              title: property?.address.landmarks?.[0] ?? '250m from Sony World',
-              sub: property ? `${property.address.area}, ${property.address.city}` : '12 mins to EGL & HSR Layout',
+              title: property?.address.landmarks?.[0] ?? 'AECS Layout A Block (EPIP Zone)',
+              sub: property
+                ? `${property.address.area}, ${property.address.city}`
+                : '5 mins to Kundalahalli Metro & ITPL',
             },
           ].map((item) => (
             <Card key={item.title} className="flex items-start gap-3.5 p-4">
@@ -183,154 +186,85 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Dedicated Destinations: Rooms & Dining Overview Cards */}
+      {/* Dedicated Page Hub */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card className="flex flex-col justify-between p-6 sm:p-8">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#0f766e]">
-                <BedDouble className="h-4 w-4" />
-                <span>Rooms &amp; Cost Estimator</span>
-              </div>
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Explore Rooms &amp; Live Bed Availability
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="flex flex-col justify-between p-6">
+            <div className="space-y-2">
+              <BedDouble className="h-5 w-5 text-[#0f766e]" />
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Rooms &amp; Direct Booking
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Compare single studios, double AC suites, and triple-sharing rooms. Filter by
-                gender wing or vacancy and estimate monthly rent, electricity, and deposit.
+              <p className="text-xs leading-relaxed text-slate-600">
+                {rooms.length} room tiers with {stats.vacantTotal} open beds. Lock a bed directly
+                with 20%, 50%, or 100% advance.
               </p>
-
-              <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-4 text-sm">
-                <div>
-                  <p className="text-xs text-slate-500">Categories</p>
-                  <p className="mt-0.5 font-mono-tabular font-semibold text-slate-900">
-                    {rooms.length} Rooms
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Open Beds</p>
-                  <p className="mt-0.5 font-mono-tabular font-semibold text-[#0f766e]">
-                    {rooms.length > 0 ? stats.vacantTotal : '—'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">From</p>
-                  <p className="mt-0.5 font-mono-tabular font-semibold text-slate-900">
-                    {formatINR(stats.minRent)}/mo
-                  </p>
-                </div>
-              </div>
             </div>
-
-            <div className="mt-6">
-              <Link to="/rooms">
-                <Button className="w-full sm:w-auto">
-                  <span>View Rooms &amp; Calculator</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
+            <Link to="/rooms" className="mt-5">
+              <Button size="sm" className="w-full">
+                Explore Rooms
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
           </Card>
 
-          <Card className="flex flex-col justify-between p-6 sm:p-8">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#0f766e]">
-                <Utensils className="h-4 w-4" />
-                <span>Weekly Dining Menu</span>
-              </div>
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Homestyle Veg, Non-Veg &amp; Jain Kitchen
+          <Card className="flex flex-col justify-between p-6">
+            <div className="space-y-2">
+              <Calculator className="h-5 w-5 text-[#0f766e]" />
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Cost &amp; Return % Estimator
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
-                Browse the full Monday–Sunday breakfast, lunch, and dinner menu with dietary
-                filters, serving schedules, and zero-waste meal opt-out credits.
+              <p className="text-xs leading-relaxed text-slate-600">
+                Calculate rent, sub-meter electricity, security deposit, and cancellation return %
+                before paying.
               </p>
-
-              <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-4 text-sm">
-                <div>
-                  <p className="text-xs text-slate-500">Breakfast</p>
-                  <p className="mt-0.5 font-mono-tabular text-xs font-semibold text-slate-900">
-                    {property?.mealTimings?.breakfast ?? '7:30 – 9:45 AM'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Lunch</p>
-                  <p className="mt-0.5 font-mono-tabular text-xs font-semibold text-slate-900">
-                    {property?.mealTimings?.lunch ?? '12:30 – 2:30 PM'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-500">Dinner</p>
-                  <p className="mt-0.5 font-mono-tabular text-xs font-semibold text-slate-900">
-                    {property?.mealTimings?.dinner ?? '7:45 – 10:00 PM'}
-                  </p>
-                </div>
-              </div>
             </div>
+            <Link to="/calculator" className="mt-5">
+              <Button variant="outline" size="sm" className="w-full">
+                Open Calculator
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </Card>
 
-            <div className="mt-6">
-              <Link to="/dining">
-                <Button variant="outline" className="w-full sm:w-auto">
-                  <span>View Weekly Food Menu</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+          <Card className="flex flex-col justify-between p-6">
+            <div className="space-y-2">
+              <Utensils className="h-5 w-5 text-[#0f766e]" />
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Weekly Dining Menu
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Browse Monday–Sunday Veg, Non-Veg &amp; Jain meals, timings, and zero-waste opt-out
+                credits.
+              </p>
             </div>
+            <Link to="/dining" className="mt-5">
+              <Button variant="outline" size="sm" className="w-full">
+                View Food Menu
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </Card>
+
+          <Card className="flex flex-col justify-between p-6">
+            <div className="space-y-2">
+              <ShieldCheck className="h-5 w-5 text-[#0f766e]" />
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                Rules, Location &amp; FAQs
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Read house policies, included amenities, AECS Layout transit times, and common FAQs.
+              </p>
+            </div>
+            <Link to="/policies" className="mt-5">
+              <Button variant="outline" size="sm" className="w-full">
+                View Rules &amp; Info
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
           </Card>
         </div>
       </section>
-
-      {/* House Rules Summary */}
-      {property?.houseRulesSummary && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Card className="p-6 sm:p-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-              <div className="max-w-md">
-                <h2 className="font-display text-xl font-bold text-slate-900">
-                  Community Standards &amp; House Policy
-                </h2>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Have a specific policy question? Ask the floating{' '}
-                  <span className="font-medium text-[#0f766e]">PG Concierge</span> for instant
-                  verified answers cited from our rulebook.
-                </p>
-              </div>
-              <dl className="grid flex-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
-                    Curfew &amp; Quiet Hours
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-slate-900">
-                    {property.houseRulesSummary.curfewTime}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Visitor Guidelines
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-slate-900">
-                    {property.houseRulesSummary.visitorHours}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <dt className="text-xs font-medium text-slate-500">Overnight Guests</dt>
-                  <dd className="mt-1 text-sm font-medium text-slate-900">
-                    {property.houseRulesSummary.overnightGuestPolicy}
-                  </dd>
-                </div>
-                <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                  <dt className="text-xs font-medium text-slate-500">Smoke &amp; Alcohol Policy</dt>
-                  <dd className="mt-1 text-sm font-medium text-slate-900">
-                    {property.houseRulesSummary.smokingAlcoholPolicy}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </Card>
-        </section>
-      )}
     </div>
   );
 }

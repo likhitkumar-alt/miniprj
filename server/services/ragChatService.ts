@@ -51,10 +51,6 @@ const checkLiveBedAvailabilityDecl: FunctionDeclaration = {
         type: Type.STRING,
         description: 'Optional room sharing filter: single, double, or triple.',
       },
-      isAC: {
-        type: Type.BOOLEAN,
-        description: 'Optional filter for air-conditioned rooms (true or false).',
-      },
       genderPreference: {
         type: Type.STRING,
         description: 'Optional gender wing preference: male, female, or any.',
@@ -106,9 +102,6 @@ async function executeCheckLiveBedAvailability(args: Record<string, unknown>) {
   ) {
     query.sharingType = args.sharingType.toLowerCase();
   }
-  if (typeof args.isAC === 'boolean') {
-    query.isAC = args.isAC;
-  }
   if (
     typeof args.genderPreference === 'string' &&
     ['male', 'female', 'any'].includes(args.genderPreference.toLowerCase())
@@ -136,7 +129,6 @@ async function executeCheckLiveBedAvailability(args: Record<string, unknown>) {
       roomNumber: room.roomNumber,
       floor: room.floor,
       sharingType: room.sharingType,
-      isAC: room.isAC,
       genderPreference: room.genderPreference,
       monthlyRentINR: room.monthlyRent,
       securityDepositINR: room.securityDeposit,
@@ -160,7 +152,7 @@ function buildSystemInstruction(propertyName: string): string {
 STRICT GROUNDING RULES:
 1. Answer ONLY using facts explicitly stated in the retrieved <context> passages OR live tool outputs (checkLiveBedAvailability).
 2. NEVER invent, estimate, or hallucinate prices, discounts, curfew exceptions, deposit terms, food menu items, or neighborhood distances not present in the context or tool output.
-3. If the requested information is not found in the retrieved context or live tools, politely state that you do not have that verified detail in the property knowledge base and invite the user to schedule a tour or email concierge@havenstay.in.
+3. If the requested information is not found in the retrieved context or live tools, politely state that you do not have that verified detail in the property knowledge base and invite the user to schedule a tour or email contact@saitejagentspg.in.
 4. Always cite the source section in brackets, e.g. [Source: Section 3: Security Deposit, Lock-In & Refund Policy] or [Source: Live Room Inventory].
 5. Keep answers concise (2–4 sentences or up to 4 crisp bullet points) with INR ₹ formatting for prices.
 6. If the user asks about live bed availability or prices with specific filters, call checkLiveBedAvailability. If the user expresses intent to visit, book a room, or schedule a tour, call openTourBookingModal.`;
@@ -191,7 +183,7 @@ export async function streamRagConciergeChat(params: {
     );
   }
 
-  let propertyName = 'HavenStay Koramangala Executive PG';
+  let propertyName = 'Sai Teja Gents PG';
   let resolvedPropertyId = params.filter?.propertyId;
   if (resolvedPropertyId && Types.ObjectId.isValid(resolvedPropertyId)) {
     const prop = await Property.findById(resolvedPropertyId).select('name').lean();

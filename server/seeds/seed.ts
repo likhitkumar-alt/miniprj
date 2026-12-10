@@ -7,13 +7,13 @@ async function runSeed() {
   const forceFlag = process.argv.includes('--sample');
   if (process.env.SEED_SAMPLE_DATA !== 'true' && !forceFlag) {
     console.log(
-      'Skipped: Set SEED_SAMPLE_DATA=true or pass --sample to seed sample HavenStay data.'
+      'Skipped: Set SEED_SAMPLE_DATA=true or pass --sample to seed sample Sai Teja Gents PG data.'
     );
     return;
   }
 
   await connectDB();
-  console.log('Connected to MongoDB. Seeding HavenStay PG sample dataset...');
+  console.log('Connected to MongoDB. Seeding Sai Teja Gents PG dataset...');
 
   const envPassword = process.env.SEED_DEFAULT_PASSWORD?.trim();
   const password = envPassword || crypto.randomBytes(12).toString('base64url');

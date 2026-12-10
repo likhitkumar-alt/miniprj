@@ -12,12 +12,15 @@ export interface OnboardPrefill {
   phone?: string;
   bedId?: string;
   tourBookingId?: string;
+  reservationId?: string;
+  advanceAmount?: number;
 }
 
 interface OnboardResidentModalProps {
   open: boolean;
   prefill?: OnboardPrefill | null;
   availableBeds: BedMatrixItem[];
+  allBeds?: BedMatrixItem[];
   rooms: RoomData[];
   onClose: () => void;
   onSuccessMessage?: (msg: string) => void;
@@ -27,6 +30,7 @@ export function OnboardResidentModal({
   open,
   prefill,
   availableBeds,
+  allBeds,
   rooms,
   onClose,
   onSuccessMessage,
@@ -46,6 +50,11 @@ export function OnboardResidentModal({
   const [includeDeposit, setIncludeDeposit] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const selectableBeds =
+    prefill?.reservationId && prefill?.bedId && allBeds
+      ? allBeds.filter((b) => b.status === 'available' || b._id === prefill.bedId)
+      : availableBeds;
+
   useEffect(() => {
     if (!open) return;
     setName(prefill?.name ?? '');
@@ -54,7 +63,7 @@ export function OnboardResidentModal({
     setPassword('');
     setGender('male');
     setOccupation('');
-    setBedId(prefill?.bedId ?? availableBeds[0]?._id ?? '');
+    setBedId(prefill?.bedId ?? selectableBeds[0]?._id ?? '');
     setCheckInDate(new Date().toISOString().slice(0, 10));
     setBillingMonth(new Date().toISOString().slice(0, 7));
     setElectricityUnits(0);
@@ -68,6 +77,7 @@ export function OnboardResidentModal({
       queryClient.invalidateQueries({ queryKey: ['admin', 'beds'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'residents'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'tours'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reservations'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'knowledge'] });
       queryClient.invalidateQueries({ queryKey: ['rooms'] });
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
@@ -81,10 +91,12 @@ export function OnboardResidentModal({
 
   if (!open) return null;
 
-  const selectedBed = availableBeds.find((b) => b._id === bedId);
+  const selectedBed = selectableBeds.find((b) => b._id === bedId);
   const selectedRoom = rooms.find((r) => r._id === selectedBed?.roomId?._id);
   const rentPreview = selectedRoom?.monthlyRent ?? selectedBed?.roomId?.monthlyRent ?? 0;
   const depositPreview = includeDeposit ? selectedRoom?.securityDeposit ?? 0 : 0;
+  const advanceCredit = prefill?.advanceAmount ?? 0;
+  const netInitialInvoice = Math.max(0, rentPreview + depositPreview - advanceCredit);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,6 +119,7 @@ export function OnboardResidentModal({
       electricityUnits: Number(electricityUnits) || 0,
       includeDeposit,
       ...(prefill?.tourBookingId ? { tourBookingId: prefill.tourBookingId } : {}),
+      ...(prefill?.reservationId ? { reservationId: prefill.reservationId } : {}),
     });
   };
 
@@ -118,7 +131,11 @@ export function OnboardResidentModal({
             <UserPlus className="h-5 w-5 text-[#0f766e]" />
             <div>
               <h3 className="font-display text-lg font-bold text-slate-900">
-                {prefill?.tourBookingId ? 'Convert Tour Lead to Resident' : 'Onboard New Resident'}
+                {prefill?.reservationId
+                  ? 'Check In & Onboard Advance Booking'
+                  : prefill?.tourBookingId
+                  ? 'Convert Tour Lead to Resident'
+                  : 'Onboard New Resident'}
               </h3>
               <p className="text-xs text-slate-500">
                 Creates or upgrades resident account, assigns bed, syncs RAG, and generates initial invoice.
@@ -135,7 +152,7 @@ export function OnboardResidentModal({
           </button>
         </div>
 
-        {availableBeds.length === 0 ? (
+        {selectableBeds.length === 0 ? (
           <div className="py-8 text-center">
             <p className="text-sm font-medium text-slate-700">
               No available beds right now.
@@ -231,10 +248,10 @@ export function OnboardResidentModal({
                 Assign Available Bed
               </label>
               <Select value={bedId} onChange={(e) => setBedId(e.target.value)} required>
-                {availableBeds.map((b) => (
+                {selectableBeds.map((b) => (
                   <option key={b._id} value={b._id}>
-                    Bed {b.bedCode} · Room {b.roomId?.roomNumber} ({b.roomId?.sharingType.toUpperCase()}
-                    , {b.roomId?.isAC ? 'AC' : 'Non-AC'}) — {formatINR(b.roomId?.monthlyRent ?? 0)}/mo
+                    Bed {b.bedCode} · Room {b.roomId?.roomNumber} ({b.roomId?.sharingType.toUpperCase()}) — {formatINR(b.roomId?.monthlyRent ?? 0)}/mo
+                    {b.status === 'reserved' ? ' (Reserved)' : ''}
                   </option>
                 ))}
               </Select>
@@ -300,6 +317,20 @@ export function OnboardResidentModal({
                       {formatINR(depositPreview)}
                     </span>
                   </div>
+                )}
+                {advanceCredit > 0 && (
+                  <>
+                    <div className="mt-1 flex justify-between text-emerald-700">
+                      <span>Less: Advance Paid</span>
+                      <span className="font-mono-tabular font-semibold">
+                        -{formatINR(advanceCredit)}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-900">
+                      <span>Net Balance Due on Invoice</span>
+                      <span className="font-mono-tabular">{formatINR(netInitialInvoice)}</span>
+                    </div>
+                  </>
                 )}
               </div>
             )}

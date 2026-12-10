@@ -9,7 +9,14 @@ export type BookingStatus =
   | 'converted_to_resident'
   | 'cancelled'
   | 'checked_in';
-export type PaymentStatus = 'unpaid' | 'paid' | 'overdue' | 'waived';
+export type PaymentStatus =
+  | 'unpaid'
+  | 'partial'
+  | 'paid'
+  | 'refunded'
+  | 'partially_refunded'
+  | 'overdue'
+  | 'waived';
 
 export interface IBooking extends Document {
   _id: Types.ObjectId;
@@ -33,6 +40,14 @@ export interface IBooking extends Document {
   moveInDate?: Date | null;
   monthlyRent?: number;
   securityDeposit?: number;
+  moveInTotal?: number;
+  advancePercent?: number;
+  advanceAmount?: number;
+  remainingDueAtMoveIn?: number;
+  refundPercent?: number;
+  refundAmount?: number;
+  cancelledAt?: Date | null;
+  cancellationReason?: string;
   status: BookingStatus;
 
   // Monthly Rent & Utility Invoice fields
@@ -136,6 +151,41 @@ const BookingSchema = new Schema<IBooking>(
       type: Number,
       min: 0,
     },
+    moveInTotal: {
+      type: Number,
+      min: 0,
+    },
+    advancePercent: {
+      type: Number,
+      min: 0,
+      max: 100,
+    },
+    advanceAmount: {
+      type: Number,
+      min: 0,
+    },
+    remainingDueAtMoveIn: {
+      type: Number,
+      min: 0,
+    },
+    refundPercent: {
+      type: Number,
+      min: 0,
+      max: 100,
+    },
+    refundAmount: {
+      type: Number,
+      min: 0,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    cancellationReason: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+    },
     status: {
       type: String,
       enum: [
@@ -189,7 +239,7 @@ const BookingSchema = new Schema<IBooking>(
     },
     paymentStatus: {
       type: String,
-      enum: ['unpaid', 'paid', 'overdue', 'waived'],
+      enum: ['unpaid', 'partial', 'paid', 'refunded', 'partially_refunded', 'overdue', 'waived'],
       default: 'unpaid',
       index: true,
     },

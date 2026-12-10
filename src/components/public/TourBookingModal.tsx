@@ -120,7 +120,7 @@ export function TourBookingModal() {
                 Schedule a 1-Click Property Tour
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                Visit HavenStay Koramangala in person or join a live video walkthrough.
+                Visit Sai Teja Gents PG (AECS Layout, Bengaluru) in person or join a live video walkthrough.
               </p>
             </div>
 
@@ -258,7 +258,7 @@ export function TourBookingModal() {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Any specific floor, AC, or dietary questions..."
+                placeholder="Any specific floor, room, or dietary questions..."
               />
             </div>
 

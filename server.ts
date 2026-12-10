@@ -56,7 +56,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] HavenStay PG server running at http://0.0.0.0:${PORT}`);
+    console.log(`[Server] Sai Teja Gents PG server running at http://0.0.0.0:${PORT}`);
   });
 }
 

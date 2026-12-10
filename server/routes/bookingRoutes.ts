@@ -1,8 +1,11 @@
 import { Router } from 'express';
 import {
+  cancelReservation,
   createInvoice,
+  getAdvancePolicy,
   listInvoices,
   listMyBookings,
+  listReservations,
   listTours,
   payInvoice,
   reserveBed,
@@ -14,10 +17,13 @@ import { asyncHandler } from '../utils/asyncHandler.ts';
 
 const router = Router();
 
+router.get('/advance-policy', asyncHandler(getAdvancePolicy));
 router.post('/tours', optionalAuth, asyncHandler(scheduleTour));
 router.get('/tours', requireAuth, requireRole('admin'), asyncHandler(listTours));
 router.patch('/tours/:id', requireAuth, requireRole('admin'), asyncHandler(updateTourStatus));
-router.post('/reserve', requireAuth, asyncHandler(reserveBed));
+router.post('/reserve', optionalAuth, asyncHandler(reserveBed));
+router.get('/reservations', requireAuth, requireRole('admin'), asyncHandler(listReservations));
+router.post('/reservations/:id/cancel', requireAuth, asyncHandler(cancelReservation));
 router.get('/my', requireAuth, asyncHandler(listMyBookings));
 router.get('/invoices', requireAuth, asyncHandler(listInvoices));
 router.post('/invoices', requireAuth, requireRole('admin'), asyncHandler(createInvoice));

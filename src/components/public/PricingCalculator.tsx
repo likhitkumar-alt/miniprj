@@ -9,6 +9,7 @@ interface PricingCalculatorProps {
   selectedRoom: RoomData | null;
   onSelectRoom: (room: RoomData) => void;
   onScheduleTour: (room: RoomData) => void;
+  onBookRoom: (room: RoomData) => void;
 }
 
 export function PricingCalculator({
@@ -16,6 +17,7 @@ export function PricingCalculator({
   selectedRoom,
   onSelectRoom,
   onScheduleTour,
+  onBookRoom,
 }: PricingCalculatorProps) {
   const activeRoom = selectedRoom ?? rooms[0] ?? null;
   const [monthlyUnits, setMonthlyUnits] = useState<number>(100);
@@ -77,8 +79,7 @@ export function PricingCalculator({
               >
                 {rooms.map((r) => (
                   <option key={r._id} value={r._id}>
-                    Room {r.roomNumber} · {r.sharingType.toUpperCase()} ({r.isAC ? 'AC' : 'Non-AC'}) —{' '}
-                    {formatINR(r.monthlyRent)}/mo
+                    Room {r.roomNumber} · {r.sharingType.toUpperCase()} — {formatINR(r.monthlyRent)}/mo
                   </option>
                 ))}
               </Select>
@@ -124,9 +125,9 @@ export function PricingCalculator({
               className="mt-2 w-full accent-[#0f766e] cursor-pointer"
             />
             <div className="mt-1 flex justify-between text-xs text-slate-400">
-              <span>Light (Non-AC ~45u)</span>
+              <span>Light (~45u)</span>
               <span>Moderate (~100u)</span>
-              <span>Heavy AC (~180u)</span>
+              <span>Heavy (~180u)</span>
             </div>
           </div>
 
@@ -154,8 +155,7 @@ export function PricingCalculator({
         <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5">
           <div>
             <p className="text-xs font-medium text-slate-500">
-              Room {activeRoom.roomNumber} · {activeRoom.sharingType.toUpperCase()} ·{' '}
-              {activeRoom.isAC ? 'AC' : 'Non-AC'}
+              Room {activeRoom.roomNumber} · {activeRoom.sharingType.toUpperCase()}
             </p>
             <h4 className="mt-1 font-display text-lg font-semibold text-slate-900">
               Monthly & Move-In Breakdown
@@ -207,12 +207,21 @@ export function PricingCalculator({
             )}
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-6 space-y-2.5">
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <ShieldCheck className="h-4 w-4 text-[#0f766e] shrink-0" />
-              <span>100% deposit refunded within 7 working days post-checkout</span>
+              <span>100% advance adjusted at move-in · Up to 100% return on cancellation</span>
             </div>
-            <Button className="w-full" onClick={() => onScheduleTour(activeRoom)}>
+            {activeRoom.vacantBedsCount > 0 && (
+              <Button className="w-full" onClick={() => onBookRoom(activeRoom)}>
+                Book Room {activeRoom.roomNumber} · Pay 20% Advance ({formatINR(Math.round(moveInTotal * 0.2))})
+              </Button>
+            )}
+            <Button
+              variant={activeRoom.vacantBedsCount > 0 ? 'outline' : 'primary'}
+              className="w-full"
+              onClick={() => onScheduleTour(activeRoom)}
+            >
               Book a Tour for Room {activeRoom.roomNumber}
             </Button>
           </div>

@@ -149,7 +149,7 @@ export const PG_KNOWLEDGE_DOCUMENTS: SeedKnowledgeDoc[] = [
     title: 'House Rules & Curfew Timings',
     category: 'rules',
     content:
-      'HavenStay Koramangala Executive PG operates with 24/7 biometric access and CCTV security across all entry gates and corridors. Standard quiet curfew starts at 11:30 PM. Residents returning after 11:30 PM due to late office shifts, flights, or emergencies can request an instant digital late-entry pass via the Resident Portal or notify the night warden at the front desk. Quiet hours are strictly observed from 11:00 PM to 6:30 AM inside all residential floors.',
+      'Sai Teja Gents PG (AECS Layout, Brookefield / Kundalahalli, Bengaluru) operates with 24/7 biometric access and CCTV security across all entry gates and corridors. Standard quiet curfew starts at 11:30 PM. Residents returning after 11:30 PM due to late IT/office shifts, flights, or emergencies can request a digital late-entry pass via the Resident Portal or notify the night warden at the front desk. Quiet hours are observed from 11:00 PM to 6:30 AM inside all residential floors.',
   },
   {
     sourceType: 'house_rules',
@@ -157,15 +157,15 @@ export const PG_KNOWLEDGE_DOCUMENTS: SeedKnowledgeDoc[] = [
     title: 'Smoking, Alcohol & Conduct Rules',
     category: 'rules',
     content:
-      'HavenStay Koramangala is a strictly smoke-free and alcohol-free property. Possession or consumption of cigarettes, vapes, alcohol, or banned substances inside rooms, balconies, corridors, or the rooftop lounge incurs an immediate ₹2,500 penalty on the first offense and immediate termination of residency without deposit refund on repeat offenses. Electric induction stoves, high-wattage heaters, and personal refrigerators are not permitted inside bedrooms for fire safety.',
+      'Sai Teja Gents PG is a strictly smoke-free and alcohol-free gents hostel property. Possession or consumption of cigarettes, vapes, alcohol, or banned substances inside rooms, balconies, corridors, or common areas incurs an immediate ₹2,500 penalty on the first offense and termination of residency without deposit refund on repeat offenses. Electric induction stoves, high-wattage heaters, and personal refrigerators are not permitted inside bedrooms for fire safety.',
   },
   {
     sourceType: 'policy',
-    sourceSection: 'Section 3: Security Deposit, Lock-In & Refund Policy',
-    title: 'Security Deposit & Notice Period Refund Policy',
+    sourceSection: 'Section 3: Security Deposit, Advance Booking & Return % Policy',
+    title: 'Direct Room Advance Payment & Return % Refund Policy',
     category: 'billing',
     content:
-      'A refundable security deposit (typically equal to 1 to 1.5 months rent depending on room category) is collected prior to check-in. All rooms carry a standard 2-month lock-in period (1 month for Single Executive Studios) and require a 30-day prior written notice submitted through the Resident Portal before vacating. Upon checkout inspection, 100% of the refundable security deposit—after deducting pending electricity sub-meter dues or documented room damages—is refunded directly to the resident bank account within 7 working days. Early exit during the lock-in period forfeits 50% of the security deposit.',
+      'Residents can book an available bed directly online by paying an advance of 20% (Token Seat Lock), 50%, or 100% of the Move-In Total (1st Month Rent + Refundable Security Deposit). 100% of the advance paid is adjusted into the move-in invoice with zero brokerage. Pre-check-in cancellation return %: 100% return if cancelled 7+ days before move-in; 75% return (25% bed-hold fee) if cancelled 3–6 days before move-in; 50% return if cancelled within 0–2 days of move-in. Post-check-in, all rooms carry a standard 2-month lock-in period (1 month for Single Executive Studios) and 30-day prior written notice. Upon checkout inspection after completing lock-in, 100% of the refundable security deposit—after deducting pending electricity sub-meter dues or documented damages—is refunded within 7 working days; early exit during lock-in returns 50% of the security deposit.',
   },
   {
     sourceType: 'policy',
@@ -181,7 +181,7 @@ export const PG_KNOWLEDGE_DOCUMENTS: SeedKnowledgeDoc[] = [
     title: 'Monthly Rent & Sub-Meter Electricity Billing',
     category: 'billing',
     content:
-      'Monthly rent is generated on the 1st of every month and is due by the 5th via UPI, Razorpay, or Stripe in the Resident Portal. Late payments after the 7th incur ₹150/day late fee. All long-term residential PG stays (over 90 days) qualify for 0% GST under residential hostel exemption and receive downloadable HRA-compliant rent receipts with landlord PAN and property address. Every room has a dedicated digital electricity sub-meter billed at ₹9 per unit (divided equally among occupied beds in shared rooms). Average monthly electricity per bed ranges from ₹600 (Non-AC) to ₹1,300 (AC).',
+      'Monthly rent is generated on the 1st of every month and is due by the 5th via UPI, Razorpay, or Stripe in the Resident Portal. Late payments after the 7th incur ₹150/day late fee. All long-term residential PG stays (over 90 days) qualify for 0% GST under residential hostel exemption and receive downloadable HRA-compliant rent receipts with landlord PAN and property address. Every room has a dedicated digital electricity sub-meter billed at ₹9 per unit (divided equally among occupied beds in shared rooms). Average monthly electricity per bed ranges from ₹450 to ₹1,200 depending on usage.',
   },
   {
     sourceType: 'house_rules',
@@ -193,11 +193,11 @@ export const PG_KNOWLEDGE_DOCUMENTS: SeedKnowledgeDoc[] = [
   },
   {
     sourceType: 'neighborhood_guide',
-    sourceSection: 'Section 7: Koramangala 4th Block Commute & Local Guide',
+    sourceSection: 'Section 7: AECS Layout & Brookefield Commute Guide',
     title: 'Neighborhood, Tech Parks & Transit Connectivity',
     category: 'location',
     content:
-      'HavenStay Koramangala Executive PG is located on 80 Feet Road, Koramangala 4th Block, Bengaluru 560034, just 250 meters from Sony World Signal and 600 meters from Forum Nexus Mall. Commute times: Indiranagar 100ft Road is 15 mins (4.2 km), EGL Embassy Golf Links Business Park is 12 mins (3.5 km), HSR Layout Sector 1 is 12 mins (3.8 km), Bellandur / Ecospace Outer Ring Road is 22 mins (7.5 km), and Trinity Metro Station (Purple Line) is 18 mins via BMTC AC bus or metro feeder. Nearby essentials within 5 minutes walk include Cult.fit Koramangala, Manipal Hospital Clinic, Third Wave Coffee, and 24/7 Apollo Pharmacy.',
+      'Sai Teja Gents PG is located on 4th Cross Road, AECS Layout A Block, Brookefield / Kundalahalli (EPIP Zone), Bengaluru 560037 (Google Maps: https://maps.app.goo.gl/ktCURhiqvwGhwMvz8). Key proximity: Kundalahalli Metro Station (Purple Line) is ~5 mins (1.4 km), ITPL / Whitefield EPIP Zone tech parks are 10 mins (3.5 km), Bagmane Constellation Business Park & Marathahalli Outer Ring Road are 10–15 mins, Brookefield Mall & CMRIT are within 5 minutes, and local gyms, supermarkets, and clinics on AECS Layout Main Road are a 2-minute walk.',
   },
 ];
 
@@ -296,29 +296,30 @@ async function runSeedDatabase(options?: {
       ]);
     }
 
-    let property = await Property.findOne({ slug: 'havenstay-koramangala' });
+    let property = await Property.findOne({ slug: 'sai-teja-gents-pg' });
     if (!property) {
       property = await Property.create({
-        name: 'HavenStay Koramangala Executive PG',
-        slug: 'havenstay-koramangala',
-        tagline: 'Thoughtfully designed co-living with homestyle dining & 300 Mbps Wi-Fi',
+        name: 'Sai Teja Gents PG',
+        slug: 'sai-teja-gents-pg',
+        tagline: 'Comfortable Gents PG in AECS Layout, Brookefield with homestyle meals & high-speed Wi-Fi',
         description:
-          'Premium managed PG accommodation in the heart of Koramangala 4th Block, Bengaluru. Features biometric security, ergonomic WFH desks, freshly cooked Veg/Non-Veg/Jain meals, and transparent sub-meter billing.',
+          'Managed PG accommodation for working men and students on 4th Cross Road, AECS Layout A Block, Brookefield / Kundalahalli, Bengaluru. Features biometric security, 3-time Veg/Non-Veg/Jain meals, power backup, lift, washing machines, and transparent sub-meter billing.',
         address: {
-          line1: 'No. 42, 80 Feet Road, Near Sony World Signal',
-          area: 'Koramangala 4th Block',
+          line1: '4th Cross Road, AECS Layout A Block',
+          area: 'AECS Layout, Brookefield / Kundalahalli',
           city: 'Bengaluru',
           state: 'Karnataka',
-          pincode: '560034',
+          pincode: '560037',
           landmarks: [
-            'Sony World Signal (250m)',
-            'Nexus Koramangala Mall (600m)',
-            'Embassy Golf Links (3.5 km)',
+            'AECS Layout A Block (EPIP Zone)',
+            'Kundalahalli Metro Station (1.4 km)',
+            'ITPL & Bagmane Tech Corridor',
           ],
         },
+        googleMapsUrl: 'https://maps.app.goo.gl/ktCURhiqvwGhwMvz8',
         contactPhone: '+91 80 4123 7890',
-        contactEmail: 'concierge@havenstay.in',
-        genderPolicy: 'co-ed',
+        contactEmail: 'contact@saitejagentspg.in',
+        genderPolicy: 'male-only',
         amenities: [
           '300 Mbps Dual-Band Wi-Fi',
           '24/7 Biometric Security & CCTV',
@@ -354,55 +355,55 @@ async function runSeedDatabase(options?: {
           roomNumber: '101',
           floor: 1,
           sharingType: 'single' as const,
-          isAC: true,
-          genderPreference: 'any' as const,
+          isAC: false,
+          genderPreference: 'male' as const,
           monthlyRent: 22000,
           securityDeposit: 30000,
           lockInMonths: 1,
           noticePeriodDays: 30,
           electricityRatePerUnit: 9,
-          estimatedMonthlyElectricity: 1400,
-          amenities: ['Attached Balcony', 'Split AC', 'Work Desk', 'Mini Fridge', 'Smart TV'],
+          estimatedMonthlyElectricity: 1200,
+          amenities: ['Attached Balcony', 'Ceiling Fan', 'Work Desk', 'Mini Fridge', 'Smart TV'],
           totalBeds: 1,
           bedStatuses: ['available'] as const,
-          description: 'Private executive studio with dedicated WFH workstation and balcony.',
+          description: 'Private executive gents studio with dedicated WFH workstation and balcony.',
           imageUrl: '/src/assets/images/room_single_studio_1795435463380.jpg',
         },
         {
           roomNumber: '102',
           floor: 1,
           sharingType: 'double' as const,
-          isAC: true,
-          genderPreference: 'female' as const,
+          isAC: false,
+          genderPreference: 'male' as const,
           monthlyRent: 14500,
           securityDeposit: 20000,
           lockInMonths: 2,
           noticePeriodDays: 30,
           electricityRatePerUnit: 9,
-          estimatedMonthlyElectricity: 950,
-          amenities: ['Split AC', 'En-suite Washroom', '2 Wardrobes', 'Study Lamps'],
+          estimatedMonthlyElectricity: 800,
+          amenities: ['En-suite Washroom', '2 Wardrobes', 'Study Lamps', 'Ceiling Fan'],
           totalBeds: 2,
           bedStatuses: ['occupied', 'available'] as const,
           description:
-            'Bright twin-sharing AC suite on the female wing with private wardrobe locks.',
+            'Bright twin-sharing gents suite on Floor 1 with private wardrobe locks.',
           imageUrl: '/src/assets/images/room_double_suite_1795435461509.jpg',
         },
         {
           roomNumber: '201',
           floor: 2,
           sharingType: 'double' as const,
-          isAC: true,
+          isAC: false,
           genderPreference: 'male' as const,
           monthlyRent: 14000,
           securityDeposit: 20000,
           lockInMonths: 2,
           noticePeriodDays: 30,
           electricityRatePerUnit: 9,
-          estimatedMonthlyElectricity: 950,
-          amenities: ['Split AC', 'En-suite Washroom', 'Ergonomic Chairs', 'Geyser'],
+          estimatedMonthlyElectricity: 800,
+          amenities: ['En-suite Washroom', 'Ergonomic Chairs', 'Geyser', 'Ceiling Fan'],
           totalBeds: 2,
           bedStatuses: ['occupied', 'reserved'] as const,
-          description: 'Spacious twin-sharing AC room overlooking 80 Feet Road greenery.',
+          description: 'Spacious twin-sharing room overlooking AECS Layout 4th Cross.',
           imageUrl: '/src/assets/images/room_double_suite_1795435461509.jpg',
         },
         {
@@ -421,25 +422,25 @@ async function runSeedDatabase(options?: {
           totalBeds: 2,
           bedStatuses: ['available', 'available'] as const,
           description:
-            'Well-ventilated twin-sharing non-AC room ideal for budget-conscious professionals.',
+            'Well-ventilated twin-sharing room ideal for IT professionals near Brookefield.',
           imageUrl: '/src/assets/images/room_double_suite_1795435461509.jpg',
         },
         {
           roomNumber: '301',
           floor: 3,
           sharingType: 'triple' as const,
-          isAC: true,
-          genderPreference: 'female' as const,
+          isAC: false,
+          genderPreference: 'male' as const,
           monthlyRent: 11000,
           securityDeposit: 15000,
           lockInMonths: 2,
           noticePeriodDays: 30,
           electricityRatePerUnit: 9,
-          estimatedMonthlyElectricity: 750,
-          amenities: ['Split AC', 'Individual Lockers', 'En-suite Bath', 'Shoe Rack'],
+          estimatedMonthlyElectricity: 650,
+          amenities: ['Individual Lockers', 'En-suite Bath', 'Shoe Rack', 'Ceiling Fan'],
           totalBeds: 3,
           bedStatuses: ['occupied', 'available', 'available'] as const,
-          description: 'Community-friendly 3-sharing AC room with generous personal storage.',
+          description: 'Community-friendly 3-sharing gents room with generous personal storage.',
           imageUrl: '/src/assets/images/room_triple_loft_1795435461316.jpg',
         },
         {
@@ -457,7 +458,7 @@ async function runSeedDatabase(options?: {
           amenities: ['Large Windows', '3 Study Tables', 'Attached Bathroom', 'Wi-Fi Mesh Node'],
           totalBeds: 3,
           bedStatuses: ['available', 'available', 'maintenance'] as const,
-          description: 'Value 3-sharing non-AC room with dedicated study corners and fast Wi-Fi.',
+          description: 'Value 3-sharing room with dedicated study corners and fast Wi-Fi.',
           imageUrl: '/src/assets/images/room_triple_loft_1795435461316.jpg',
         },
       ];
@@ -512,7 +513,7 @@ async function runSeedDatabase(options?: {
     if (options?.userPassword && existingUsersCount === 0) {
       const adminUser = await User.create({
         name: options.adminName ?? 'Vikramaditya Rao',
-        email: options.adminEmail ?? 'admin@havenstay.in',
+        email: options.adminEmail ?? 'admin@saitejagentspg.in',
         phone: '+91 98450 11223',
         passwordHash: options.userPassword,
         role: 'admin',
@@ -531,13 +532,13 @@ async function runSeedDatabase(options?: {
       const room301 = createdRooms.find((r) => r.roomNumber === '301')!;
 
       const residentPriya = await User.create({
-        name: 'Priya Nair',
-        email: 'priya.nair@havenstay.in',
+        name: 'Rohit Sharma',
+        email: 'rohit.sharma@saitejagentspg.in',
         phone: '+91 97401 44556',
         passwordHash: options.userPassword,
         role: 'resident',
-        gender: 'female',
-        occupation: 'Product Designer at Razorpay',
+        gender: 'male',
+        occupation: 'Software Engineer at SAP Labs',
         kycVerified: true,
         assignedPropertyId: property._id,
         assignedRoomId: room102._id,
@@ -548,12 +549,12 @@ async function runSeedDatabase(options?: {
 
       const residentArjun = await User.create({
         name: 'Arjun Mehta',
-        email: 'arjun.mehta@havenstay.in',
+        email: 'arjun.mehta@saitejagentspg.in',
         phone: '+91 99002 77889',
         passwordHash: options.userPassword,
         role: 'resident',
         gender: 'male',
-        occupation: 'Backend Engineer at Swiggy',
+        occupation: 'Backend Engineer at Mercedes-Benz R&D',
         kycVerified: true,
         assignedPropertyId: property._id,
         assignedRoomId: room201._id,
@@ -563,13 +564,13 @@ async function runSeedDatabase(options?: {
       });
 
       const residentKavya = await User.create({
-        name: 'Kavya Deshmukh',
-        email: 'kavya.deshmukh@havenstay.in',
+        name: 'Karthik Reddy',
+        email: 'karthik.reddy@saitejagentspg.in',
         phone: '+91 96112 33445',
         passwordHash: options.userPassword,
         role: 'resident',
-        gender: 'female',
-        occupation: 'Data Analyst at Flipkart',
+        gender: 'male',
+        occupation: 'Data Analyst at Qualcomm',
         kycVerified: true,
         assignedPropertyId: property._id,
         assignedRoomId: room301._id,
@@ -579,13 +580,13 @@ async function runSeedDatabase(options?: {
       });
 
       const guestUser = await User.create({
-        name: 'Ananya Sharma',
-        email: 'ananya.sharma@havenstay.in',
+        name: 'Rahul Verma',
+        email: 'rahul.verma@saitejagentspg.in',
         phone: '+91 98805 66778',
         passwordHash: options.userPassword,
         role: 'guest',
-        gender: 'female',
-        occupation: 'Associate PM',
+        gender: 'male',
+        occupation: 'Associate QA Engineer',
         kycVerified: false,
       });
 
@@ -617,8 +618,8 @@ async function runSeedDatabase(options?: {
           tourMode: 'physical',
           tourSlotDate: new Date('2026-11-25T00:00:00Z'),
           tourSlotTime: '11:00 AM',
-          leadName: 'Ananya Sharma',
-          leadEmail: 'ananya.sharma@havenstay.in',
+          leadName: 'Rahul Verma',
+          leadEmail: 'rahul.verma@saitejagentspg.in',
           leadPhone: '+91 98805 66778',
           sharingPreference: 'single',
           moveInTimeline: 'December 1, 2026',
@@ -645,9 +646,21 @@ async function runSeedDatabase(options?: {
           leadName: 'Karthik Iyer',
           leadEmail: 'karthik.iyer@example.com',
           leadPhone: '+91 98451 99880',
-          moveInDate: new Date('2026-12-01T00:00:00Z'),
+          moveInDate: new Date('2026-12-20T00:00:00Z'),
           monthlyRent: room201.monthlyRent,
           securityDeposit: room201.securityDeposit,
+          moveInTotal: room201.monthlyRent + room201.securityDeposit,
+          advancePercent: 20,
+          advanceAmount: Math.round((room201.monthlyRent + room201.securityDeposit) * 0.2),
+          remainingDueAtMoveIn:
+            room201.monthlyRent +
+            room201.securityDeposit -
+            Math.round((room201.monthlyRent + room201.securityDeposit) * 0.2),
+          paymentStatus: 'paid',
+          paymentGateway: 'upi',
+          transactionId: 'upi_ADV_HS201B',
+          paidAt: new Date('2026-12-01T12:00:00Z'),
+          receiptNumber: 'HS-ADV-2026-12-HS201B',
           status: 'confirmed',
         },
         {
@@ -733,13 +746,13 @@ async function runSeedDatabase(options?: {
           propertyId: property._id,
           roomId: room102._id,
           residentId: residentPriya._id,
-          category: 'AC',
-          title: 'Split AC cooling slower than usual',
+          category: 'Electrical',
+          title: 'Ceiling fan speed regulator noisy',
           description:
-            'Airflow from the indoor unit in Room 102 feels warm after 20 minutes. Might need filter cleaning or gas check.',
+            'The ceiling fan regulator in Room 102 hums on level 3 and needs replacement.',
           priority: 'high',
           status: 'In Progress',
-          assignedStaff: 'Suresh (HVAC Technician)',
+          assignedStaff: 'Suresh (Electrician)',
         },
         {
           propertyId: property._id,
@@ -793,14 +806,12 @@ async function runSeedDatabase(options?: {
     if (existingChunks === 0) {
       const roomInventoryDocs: SeedKnowledgeDoc[] = createdRooms.map((room) => ({
         sourceType: 'room_inventory',
-        sourceSection: `Room ${room.roomNumber} (${room.sharingType.toUpperCase()} ${
-          room.isAC ? 'AC' : 'Non-AC'
-        })`,
+        sourceSection: `Room ${room.roomNumber} (${room.sharingType.toUpperCase()})`,
         title: `Room ${room.roomNumber} Pricing & Live Availability`,
         category: 'rooms',
         content: `Room ${room.roomNumber} on Floor ${room.floor} at ${property.name} is a ${
           room.sharingType
-        }-sharing ${room.isAC ? 'AC' : 'Non-AC'} room (Gender preference: ${
+        }-sharing room (Gender preference: ${
           room.genderPreference
         }). Monthly rent is ₹${room.monthlyRent.toLocaleString(
           'en-IN'

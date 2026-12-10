@@ -6,8 +6,16 @@ export const EMBEDDING_DIMENSIONS = 768;
 
 let cachedClient: GoogleGenAI | null = null;
 
+function getValidApiKey(): string | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return null;
+  }
+  return apiKey;
+}
+
 export function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = getValidApiKey();
   if (!apiKey) {
     return null;
   }
@@ -25,7 +33,7 @@ export function getGeminiClient(): GoogleGenAI | null {
 }
 
 export function isGeminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY);
+  return Boolean(getValidApiKey());
 }
 
 export async function generateEmbedding(text: string): Promise<number[]> {

@@ -23,6 +23,19 @@ function DietaryTag({ dietary }: { dietary: DietaryType }) {
   return <span className="text-xs font-medium text-amber-700">[Jain]</span>;
 }
 
+function getTodayDayName(): DayOfWeek {
+  const dayNames: DayOfWeek[] = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
+  return dayNames[new Date().getDay()] ?? 'Monday';
+}
+
 export function WeeklyMenuTabs({
   weeklyMenu,
   mealTimings,
@@ -30,7 +43,8 @@ export function WeeklyMenuTabs({
   weeklyMenu: DailyMenu[];
   mealTimings?: PropertyData['mealTimings'];
 }) {
-  const [selectedDay, setSelectedDay] = useState<DayOfWeek>('Monday');
+  const todayName = getTodayDayName();
+  const [selectedDay, setSelectedDay] = useState<DayOfWeek>(todayName);
   const [dietaryFilter, setDietaryFilter] = useState<'all' | DietaryType>('all');
 
   const dayMenu =
@@ -62,6 +76,7 @@ export function WeeklyMenuTabs({
               }`}
             >
               {day.slice(0, 3)}
+              {day === todayName ? ' · Today' : ''}
             </button>
           ))}
         </div>

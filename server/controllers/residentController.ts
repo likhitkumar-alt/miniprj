@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import type { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { z } from 'zod';
@@ -11,6 +12,16 @@ import { User } from '../models/User.ts';
 const mealOptOutSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format'),
   meals: z.array(z.enum(['breakfast', 'lunch', 'dinner'])).max(3),
+});
+
+const latePassSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format'),
+  expectedReturnTime: z.string().trim().min(3).max(30),
+  reason: z.string().trim().min(3).max(200),
+});
+
+const moveOutNoticeSchema = z.object({
+  expectedVacateDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD date format'),
 });
 
 const onboardResidentSchema = z.object({
@@ -31,6 +42,10 @@ const onboardResidentSchema = z.object({
   tourBookingId: z
     .string()
     .refine((val) => Types.ObjectId.isValid(val), 'Invalid tourBookingId')
+    .optional(),
+  reservationId: z
+    .string()
+    .refine((val) => Types.ObjectId.isValid(val), 'Invalid reservationId')
     .optional(),
 });
 
@@ -61,7 +76,36 @@ export async function onboardResident(req: Request, res: Response): Promise<void
     return;
   }
 
-  if (bed.status !== 'available') {
+  let reservationAdvancePaid = 0;
+  let linkedReservation = null;
+  if (data.reservationId) {
+    linkedReservation = await Booking.findOne({
+      _id: data.reservationId,
+      bookingType: 'reservation',
+    });
+    if (!linkedReservation) {
+      res.status(404).json({ error: 'Linked room reservation not found.' });
+      return;
+    }
+    if (linkedReservation.status === 'cancelled') {
+      res.status(409).json({ error: 'Cannot onboard from a cancelled reservation.' });
+      return;
+    }
+    if (
+      linkedReservation.bedId &&
+      linkedReservation.bedId.toString() !== bed._id.toString()
+    ) {
+      res.status(409).json({
+        error: 'Selected bed does not match the reserved bed on this booking.',
+      });
+      return;
+    }
+    reservationAdvancePaid = linkedReservation.advanceAmount ?? 0;
+  }
+
+  const allowReservedForBooking =
+    bed.status === 'reserved' && Boolean(linkedReservation);
+  if (bed.status !== 'available' && !allowReservedForBooking) {
     res.status(409).json({
       error: `Bed ${bed.bedCode} is currently ${bed.status} and cannot be assigned.`,
     });
@@ -150,7 +194,9 @@ export async function onboardResident(req: Request, res: Response): Promise<void
   const electricityCharge = Math.round(data.electricityUnits * room.electricityRatePerUnit);
   const gstRate = property.houseRulesSummary?.gstRatePercent ?? 0;
   const gstAmount = Math.round(((baseRent + electricityCharge) * gstRate) / 100);
-  const totalAmount = baseRent + securityDepositCharge + electricityCharge + gstAmount;
+  const grossTotal = baseRent + securityDepositCharge + electricityCharge + gstAmount;
+  const totalAmount = Math.max(0, grossTotal - reservationAdvancePaid);
+  const alreadySettledByAdvance = totalAmount === 0 && reservationAdvancePaid > 0;
 
   const invoice = await Booking.create({
     bookingType: 'invoice',
@@ -166,13 +212,32 @@ export async function onboardResident(req: Request, res: Response): Promise<void
     mealDeduction: 0,
     gstAmount,
     totalAmount,
-    paymentStatus: 'unpaid',
+    paymentStatus: alreadySettledByAdvance ? 'paid' : 'unpaid',
+    ...(alreadySettledByAdvance
+      ? {
+          paymentGateway: linkedReservation?.paymentGateway ?? 'upi',
+          transactionId: linkedReservation?.transactionId ?? undefined,
+          paidAt: linkedReservation?.paidAt ?? new Date(),
+          receiptNumber: linkedReservation?.receiptNumber ?? undefined,
+        }
+      : {}),
     hraEligible: true,
-    status: 'pending',
-    notes: data.includeDeposit
-      ? 'Move-in invoice (Monthly Rent + Refundable Security Deposit)'
-      : 'Initial monthly rent invoice',
+    status: alreadySettledByAdvance ? 'completed' : 'pending',
+    notes:
+      reservationAdvancePaid > 0
+        ? `Move-in invoice after crediting ₹${reservationAdvancePaid.toLocaleString(
+            'en-IN'
+          )} advance payment`
+        : data.includeDeposit
+        ? 'Move-in invoice (Monthly Rent + Refundable Security Deposit)'
+        : 'Initial monthly rent invoice',
   });
+
+  if (linkedReservation) {
+    linkedReservation.status = 'checked_in';
+    linkedReservation.userId = resident._id;
+    await linkedReservation.save();
+  }
 
   if (data.tourBookingId) {
     await Booking.findOneAndUpdate(
@@ -249,5 +314,147 @@ export async function toggleMealOptOut(
   res.json({
     message: `Meal preferences updated for ${date}.`,
     mealOptOuts: user.mealOptOuts,
+  });
+}
+
+export async function requestLatePass(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const parsed = latePassSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: 'Invalid late-entry pass details.',
+      details: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    res.status(404).json({ error: 'User not found.' });
+    return;
+  }
+
+  const passCode = `LP-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const entry = {
+    date: parsed.data.date,
+    expectedReturnTime: parsed.data.expectedReturnTime,
+    reason: parsed.data.reason,
+    passCode,
+    status: 'approved' as const,
+    createdAt: new Date(),
+  };
+
+  const existing = (user.latePasses ?? []).filter((p) => p.date !== parsed.data.date);
+  existing.unshift(entry);
+  user.latePasses = existing.slice(0, 10);
+  await user.save();
+
+  res.status(201).json({
+    message: `Digital late-entry pass ${passCode} issued for ${parsed.data.date}.`,
+    latePass: entry,
+    latePasses: user.latePasses,
+  });
+}
+
+export async function submitMoveOutNotice(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const parsed = moveOutNoticeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Valid expected vacate date (YYYY-MM-DD) is required.' });
+    return;
+  }
+
+  const vacateDate = new Date(parsed.data.expectedVacateDate);
+  if (Number.isNaN(vacateDate.getTime())) {
+    res.status(400).json({ error: 'Invalid vacate date.' });
+    return;
+  }
+
+  const minDate = new Date(Date.now() + 7 * 86_400_000);
+  if (vacateDate.getTime() < minDate.getTime()) {
+    res.status(400).json({
+      error: 'Vacate date must be at least 7 days ahead (30-day notice recommended for 100% deposit return).',
+    });
+    return;
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    res.status(404).json({ error: 'User not found.' });
+    return;
+  }
+
+  user.noticeEndDate = vacateDate;
+  await user.save();
+
+  if (user.assignedBedId) {
+    await Bed.findByIdAndUpdate(
+      user.assignedBedId,
+      {
+        $set: {
+          status: 'notice_period',
+          noticeGivenDate: new Date(),
+          expectedVacateDate: vacateDate,
+        },
+      },
+      { new: true }
+    );
+  }
+
+  res.json({
+    message: `Move-out notice recorded for ${parsed.data.expectedVacateDate}.`,
+    noticeEndDate: user.noticeEndDate,
+  });
+}
+
+export async function withdrawMoveOutNotice(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    res.status(404).json({ error: 'User not found.' });
+    return;
+  }
+
+  user.noticeEndDate = null;
+  await user.save();
+
+  if (user.assignedBedId) {
+    await Bed.findByIdAndUpdate(
+      user.assignedBedId,
+      {
+        $set: {
+          status: 'occupied',
+          noticeGivenDate: null,
+          expectedVacateDate: null,
+        },
+      },
+      { new: true }
+    );
+  }
+
+  res.json({
+    message: 'Move-out notice withdrawn. Your bed status is back to occupied.',
+    noticeEndDate: null,
   });
 }

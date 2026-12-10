@@ -13,7 +13,7 @@ const createRoomSchema = z.object({
   roomNumber: z.string().trim().min(1).max(20),
   floor: z.number().int().min(0).max(50),
   sharingType: z.enum(['single', 'double', 'triple']),
-  isAC: z.boolean(),
+  isAC: z.boolean().default(false),
   genderPreference: z.enum(['male', 'female', 'any']),
   monthlyRent: z.number().min(1000).max(200000),
   securityDeposit: z.number().min(0).max(500000),

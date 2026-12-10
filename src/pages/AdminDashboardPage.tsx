@@ -68,6 +68,12 @@ export function AdminDashboardPage() {
     enabled: Boolean(isAdmin),
   });
 
+  const reservationsQuery = useQuery({
+    queryKey: ['admin', 'reservations'],
+    queryFn: async () => (await api.listReservations()).reservations ?? [],
+    enabled: Boolean(isAdmin),
+  });
+
   const knowledgeQuery = useQuery({
     queryKey: ['admin', 'knowledge'],
     queryFn: async () => api.listKnowledgeDocs(),
@@ -180,6 +186,8 @@ export function AdminDashboardPage() {
         <OperationsTab
           tickets={ticketsQuery.data ?? []}
           tours={toursQuery.data ?? []}
+          reservations={reservationsQuery.data ?? []}
+          residents={residentsQuery.data ?? []}
           hasAvailableBed={availableBeds.length > 0}
           onConvertTourToResident={(prefill) => openOnboardModal(prefill)}
         />
@@ -199,6 +207,7 @@ export function AdminDashboardPage() {
         open={onboardOpen}
         prefill={onboardPrefill}
         availableBeds={availableBeds}
+        allBeds={beds}
         rooms={rooms}
         onClose={() => setOnboardOpen(false)}
         onSuccessMessage={(msg) => setGlobalNotice(msg)}

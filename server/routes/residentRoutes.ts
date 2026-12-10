@@ -3,7 +3,10 @@ import {
   getMyMealOptOuts,
   listResidents,
   onboardResident,
+  requestLatePass,
+  submitMoveOutNotice,
   toggleMealOptOut,
+  withdrawMoveOutNotice,
 } from '../controllers/residentController.ts';
 import { requireAuth, requireRole } from '../middleware/authMiddleware.ts';
 import { asyncHandler } from '../utils/asyncHandler.ts';
@@ -23,6 +26,24 @@ router.put(
   requireAuth,
   requireRole('resident', 'admin'),
   asyncHandler(toggleMealOptOut)
+);
+router.post(
+  '/me/late-pass',
+  requireAuth,
+  requireRole('resident', 'admin'),
+  asyncHandler(requestLatePass)
+);
+router.post(
+  '/me/notice',
+  requireAuth,
+  requireRole('resident', 'admin'),
+  asyncHandler(submitMoveOutNotice)
+);
+router.delete(
+  '/me/notice',
+  requireAuth,
+  requireRole('resident', 'admin'),
+  asyncHandler(withdrawMoveOutNotice)
 );
 
 export default router;

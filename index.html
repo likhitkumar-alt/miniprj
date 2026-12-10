@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HavenStay PG — Accommodation & AI Concierge</title>
-    <meta name="description" content="Full-stack Paying Guest (PG) accommodation management, booking, resident portal, and MongoDB Atlas Vector Search RAG concierge platform." />
-    <meta property="og:title" content="HavenStay PG — Accommodation & AI Concierge" />
-    <meta property="og:description" content="Full-stack Paying Guest (PG) accommodation management, booking, resident portal, and MongoDB Atlas Vector Search RAG concierge platform." />
+    <title>Sai Teja Gents PG — Accommodation & AI Concierge</title>
+    <meta name="description" content="Sai Teja Gents PG in AECS Layout, Brookefield / Kundalahalli, Bengaluru — live room & bed availability, direct advance booking, resident portal, and AI concierge." />
+    <meta property="og:title" content="Sai Teja Gents PG — Accommodation & AI Concierge" />
+    <meta property="og:description" content="Sai Teja Gents PG in AECS Layout, Brookefield / Kundalahalli, Bengaluru — live room & bed availability, direct advance booking, resident portal, and AI concierge." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,6 +15,15 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('pg_theme');
+          var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -10,6 +10,7 @@ interface RoomCardProps {
   isSelected?: boolean;
   onSelectForCalculator: (room: RoomData) => void;
   onBookTour: (room: RoomData) => void;
+  onBookRoom: (room: RoomData) => void;
 }
 
 export function RoomCard({
@@ -17,6 +18,7 @@ export function RoomCard({
   isSelected,
   onSelectForCalculator,
   onBookTour,
+  onBookRoom,
 }: RoomCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const imgSrc = resolveRoomImage(room.sharingType, room.imageUrl);
@@ -63,8 +65,7 @@ export function RoomCard({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-500">
-              Room {room.roomNumber} · Floor {room.floor} · {room.isAC ? 'AC' : 'Non-AC'} ·{' '}
-              {genderLabel}
+              Room {room.roomNumber} · Floor {room.floor} · {genderLabel}
             </p>
             <h3 className="mt-1 font-display text-lg font-semibold text-slate-900">
               {sharingLabel}
@@ -82,6 +83,24 @@ export function RoomCard({
           <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-2">
             {room.description}
           </p>
+        )}
+
+        {room.amenities && room.amenities.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {room.amenities.slice(0, 3).map((amenity) => (
+              <span
+                key={amenity}
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+              >
+                {amenity}
+              </span>
+            ))}
+            {room.amenities.length > 3 && (
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                +{room.amenities.length - 3} more
+              </span>
+            )}
+          </div>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 border-t border-slate-100 pt-3">
@@ -111,17 +130,28 @@ export function RoomCard({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onSelectForCalculator(room)}
-          >
-            Estimate Cost
-          </Button>
-          <Button size="sm" onClick={() => onBookTour(room)}>
-            Book Tour
-          </Button>
+        <div className="mt-4 space-y-2">
+          {room.vacantBedsCount > 0 ? (
+            <Button size="sm" className="w-full" onClick={() => onBookRoom(room)}>
+              Book &amp; Pay Advance ({formatINR(Math.round((room.monthlyRent + room.securityDeposit) * 0.2))})
+            </Button>
+          ) : (
+            <Button size="sm" className="w-full" variant="outline" onClick={() => onBookTour(room)}>
+              Join Waitlist / Tour
+            </Button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onSelectForCalculator(room)}
+            >
+              Estimate Cost
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onBookTour(room)}>
+              Schedule Tour
+            </Button>
+          </div>
         </div>
       </div>
     </Card>

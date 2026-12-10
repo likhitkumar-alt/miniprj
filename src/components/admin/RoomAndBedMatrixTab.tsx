@@ -45,15 +45,14 @@ export function RoomAndBedMatrixTab({
   const [roomNumber, setRoomNumber] = useState('');
   const [floor, setFloor] = useState(1);
   const [sharingType, setSharingType] = useState<SharingType>('double');
-  const [isAC, setIsAC] = useState(true);
-  const [genderPreference, setGenderPreference] = useState<GenderPreference>('any');
+  const [genderPreference, setGenderPreference] = useState<GenderPreference>('male');
   const [monthlyRent, setMonthlyRent] = useState(14000);
   const [securityDeposit, setSecurityDeposit] = useState(20000);
   const [lockInMonths, setLockInMonths] = useState(2);
   const [noticePeriodDays, setNoticePeriodDays] = useState(30);
   const [electricityRate, setElectricityRate] = useState(9);
   const [estElectricity, setEstElectricity] = useState(900);
-  const [roomAmenities, setRoomAmenities] = useState('Split AC, Wardrobe, Study Desk');
+  const [roomAmenities, setRoomAmenities] = useState('Wardrobe, Study Desk, Attached Bath');
   const [roomImageUrl, setRoomImageUrl] = useState('');
   const [roomDesc, setRoomDesc] = useState('');
   const [confirmDeleteRoomId, setConfirmDeleteRoomId] = useState<string | null>(null);
@@ -97,7 +96,7 @@ export function RoomAndBedMatrixTab({
         return api.updateRoom(editingRoom._id, {
           roomNumber: roomNumber.trim(),
           floor: Number(floor),
-          isAC,
+          isAC: false,
           genderPreference,
           monthlyRent: Number(monthlyRent),
           securityDeposit: Number(securityDeposit),
@@ -120,7 +119,7 @@ export function RoomAndBedMatrixTab({
         roomNumber: roomNumber.trim(),
         floor: Number(floor),
         sharingType,
-        isAC,
+        isAC: false,
         genderPreference,
         monthlyRent: Number(monthlyRent),
         securityDeposit: Number(securityDeposit),
@@ -184,15 +183,14 @@ export function RoomAndBedMatrixTab({
     setRoomNumber('');
     setFloor(1);
     setSharingType('double');
-    setIsAC(true);
-    setGenderPreference('any');
+    setGenderPreference('male');
     setMonthlyRent(14000);
     setSecurityDeposit(20000);
     setLockInMonths(2);
     setNoticePeriodDays(30);
     setElectricityRate(property?.electricityRatePerUnit ?? 9);
     setEstElectricity(900);
-    setRoomAmenities('Split AC, Wardrobe, Study Desk');
+    setRoomAmenities('Wardrobe, Study Desk, Attached Bath');
     setRoomImageUrl('');
     setRoomDesc('');
     setRoomModalOpen(true);
@@ -203,7 +201,6 @@ export function RoomAndBedMatrixTab({
     setRoomNumber(room.roomNumber);
     setFloor(room.floor);
     setSharingType(room.sharingType);
-    setIsAC(room.isAC);
     setGenderPreference(room.genderPreference);
     setMonthlyRent(room.monthlyRent);
     setSecurityDeposit(room.securityDeposit);
@@ -300,7 +297,6 @@ export function RoomAndBedMatrixTab({
                 </h3>
                 <p className="text-xs text-slate-500">
                   Floor {room.floor} · {room.sharingType.toUpperCase()} ·{' '}
-                  {room.isAC ? 'AC' : 'Non-AC'} ·{' '}
                   {room.genderPreference === 'any'
                     ? 'Any'
                     : room.genderPreference.toUpperCase()}
@@ -577,19 +573,7 @@ export function RoomAndBedMatrixTab({
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Air Conditioning
-                  </label>
-                  <Select
-                    value={isAC ? 'true' : 'false'}
-                    onChange={(e) => setIsAC(e.target.value === 'true')}
-                  >
-                    <option value="true">AC Room</option>
-                    <option value="false">Non-AC Room</option>
-                  </Select>
-                </div>
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">
                     Gender Wing
@@ -598,9 +582,9 @@ export function RoomAndBedMatrixTab({
                     value={genderPreference}
                     onChange={(e) => setGenderPreference(e.target.value as GenderPreference)}
                   >
+                    <option value="male">Male Only</option>
                     <option value="any">Any / Co-Ed</option>
                     <option value="female">Female Only</option>
-                    <option value="male">Male Only</option>
                   </Select>
                 </div>
                 <div>
@@ -703,7 +687,7 @@ export function RoomAndBedMatrixTab({
                 <Input
                   value={roomAmenities}
                   onChange={(e) => setRoomAmenities(e.target.value)}
-                  placeholder="Split AC, Work Desk, Attached Balcony"
+                  placeholder="Wardrobe, Work Desk, Attached Balcony"
                 />
               </div>
 

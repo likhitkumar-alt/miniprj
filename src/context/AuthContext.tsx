@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api.ts';
-import type { SharingType, UserProfile } from '../types/pg.ts';
+import type { RoomData, SharingType, UserProfile } from '../types/pg.ts';
 
 export interface TourModalPrefill {
   roomId?: string;
@@ -20,6 +20,10 @@ interface AuthContextValue {
   tourPrefill: TourModalPrefill;
   openTourModal: (prefill?: TourModalPrefill) => void;
   closeTourModal: () => void;
+  bookingModalOpen: boolean;
+  bookingRoom: RoomData | null;
+  openBookingModal: (room: RoomData) => void;
+  closeBookingModal: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -28,6 +32,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [tourModalOpen, setTourModalOpen] = useState(false);
   const [tourPrefill, setTourPrefill] = useState<TourModalPrefill>({});
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingRoom, setBookingRoom] = useState<RoomData | null>(null);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['auth', 'me'],
@@ -62,6 +68,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setTourModalOpen(false);
   };
 
+  const openBookingModal = (room: RoomData) => {
+    setBookingRoom(room);
+    setBookingModalOpen(true);
+  };
+
+  const closeBookingModal = () => {
+    setBookingModalOpen(false);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -73,6 +88,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         tourPrefill,
         openTourModal,
         closeTourModal,
+        bookingModalOpen,
+        bookingRoom,
+        openBookingModal,
+        closeBookingModal,
       }}
     >
       {children}

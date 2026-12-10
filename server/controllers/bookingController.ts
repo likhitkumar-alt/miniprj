@@ -8,6 +8,13 @@ import { Booking } from '../models/Booking.ts';
 import { Property } from '../models/Property.ts';
 import { Room } from '../models/Room.ts';
 import { User } from '../models/User.ts';
+import {
+  ADVANCE_PERCENT_OPTIONS,
+  ADVANCE_POLICY_SUMMARY,
+  calculateAdvanceBreakdown,
+  calculateCancellationRefund,
+  type AdvancePercentOption,
+} from '../utils/advancePolicy.ts';
 
 const scheduleTourSchema = z.object({
   propertyId: z
@@ -36,7 +43,23 @@ const reserveBedSchema = z.object({
     .refine((val) => Types.ObjectId.isValid(val), 'Invalid bedId')
     .optional(),
   moveInDate: z.string().min(4).max(40),
+  advancePercent: z
+    .number()
+    .refine(
+      (v): v is AdvancePercentOption =>
+        (ADVANCE_PERCENT_OPTIONS as readonly number[]).includes(v),
+      'Advance percentage must be 20, 50, or 100.'
+    )
+    .default(20),
+  paymentGateway: z.enum(['razorpay_mock', 'stripe_mock', 'upi']).default('upi'),
+  leadName: z.string().trim().min(2).max(100).optional(),
+  leadEmail: z.string().trim().toLowerCase().email().optional(),
+  leadPhone: z.string().trim().min(7).max(20).optional(),
   notes: z.string().trim().max(400).optional(),
+});
+
+const cancelReservationSchema = z.object({
+  reason: z.string().trim().max(300).optional(),
 });
 
 const createInvoiceSchema = z.object({
@@ -142,22 +165,60 @@ export async function updateTourStatus(req: Request, res: Response): Promise<voi
   });
 }
 
-export async function reserveBed(req: AuthenticatedRequest, res: Response): Promise<void> {
-  if (!req.user) {
-    res.status(401).json({ error: 'Sign in required to reserve a bed.' });
-    return;
-  }
+export async function getAdvancePolicy(_req: Request, res: Response): Promise<void> {
+  res.json({
+    advanceOptions: ADVANCE_PERCENT_OPTIONS,
+    policy: ADVANCE_POLICY_SUMMARY,
+  });
+}
 
+export async function reserveBed(req: AuthenticatedRequest, res: Response): Promise<void> {
   const parsed = reserveBedSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({
-      error: 'Invalid reservation request.',
+      error: 'Invalid room booking & advance payment details.',
       details: parsed.error.flatten().fieldErrors,
     });
     return;
   }
 
-  const { roomId, bedId, moveInDate, notes } = parsed.data;
+  const {
+    roomId,
+    bedId,
+    moveInDate,
+    advancePercent,
+    paymentGateway,
+    leadName,
+    leadEmail,
+    leadPhone,
+    notes,
+  } = parsed.data;
+
+  const resolvedName = req.user?.name ?? leadName;
+  const resolvedEmail = req.user?.email ?? leadEmail;
+  const resolvedPhone = req.user?.phone ?? leadPhone;
+
+  if (!resolvedName || !resolvedEmail || !resolvedPhone) {
+    res.status(400).json({
+      error: 'Full name, email, and phone number are required to reserve a room.',
+    });
+    return;
+  }
+
+  const parsedMoveIn = new Date(moveInDate);
+  if (Number.isNaN(parsedMoveIn.getTime())) {
+    res.status(400).json({ error: 'Invalid move-in date.' });
+    return;
+  }
+  const todayUtc = new Date();
+  const startOfToday = new Date(
+    Date.UTC(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), todayUtc.getUTCDate())
+  );
+  if (parsedMoveIn.getTime() < startOfToday.getTime()) {
+    res.status(400).json({ error: 'Move-in date cannot be in the past.' });
+    return;
+  }
+
   const room = await Room.findById(roomId);
   if (!room || !room.isActive) {
     res.status(404).json({ error: 'Room not found.' });
@@ -172,36 +233,85 @@ export async function reserveBed(req: AuthenticatedRequest, res: Response): Prom
     bedQuery._id = new Types.ObjectId(bedId);
   }
 
-  const bed = await Bed.findOne(bedQuery);
+  const bed = await Bed.findOneAndUpdate(
+    bedQuery,
+    {
+      $set: {
+        status: 'reserved',
+        currentTenantId: req.user?._id ?? null,
+        notes: `Advance reserved by ${resolvedName} for move-in ${moveInDate.slice(0, 10)}`,
+      },
+    },
+    { new: true }
+  );
+
   if (!bed) {
-    res.status(409).json({ error: 'No available bed left in this room.' });
+    res.status(409).json({
+      error: bedId
+        ? 'The selected bed is no longer available. Please choose another bed.'
+        : 'No available bed left in this room.',
+    });
     return;
   }
 
-  bed.status = 'reserved';
-  bed.currentTenantId = req.user._id;
-  await bed.save();
-
-  const booking = await Booking.create({
-    bookingType: 'reservation',
-    propertyId: room.propertyId,
-    roomId: room._id,
-    bedId: bed._id,
-    userId: req.user._id,
-    leadName: req.user.name,
-    leadEmail: req.user.email,
-    leadPhone: req.user.phone,
-    moveInDate: new Date(moveInDate),
+  const breakdown = calculateAdvanceBreakdown({
     monthlyRent: room.monthlyRent,
     securityDeposit: room.securityDeposit,
-    status: 'confirmed',
-    notes,
+    advancePercent,
   });
 
+  const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const transactionId = `${paymentGateway}_ADV_${suffix}`;
+  const receiptNumber = `HS-ADV-${new Date().toISOString().slice(0, 7)}-${suffix}`;
+
+  let createdBooking;
+  try {
+    createdBooking = await Booking.create({
+      bookingType: 'reservation',
+      propertyId: room.propertyId,
+      roomId: room._id,
+      bedId: bed._id,
+      userId: req.user?._id ?? null,
+      leadName: resolvedName,
+      leadEmail: resolvedEmail,
+      leadPhone: resolvedPhone,
+      moveInDate: parsedMoveIn,
+      monthlyRent: room.monthlyRent,
+      securityDeposit: room.securityDeposit,
+      moveInTotal: breakdown.moveInTotal,
+      advancePercent: breakdown.advancePercent,
+      advanceAmount: breakdown.advanceAmount,
+      remainingDueAtMoveIn: breakdown.remainingDueAtMoveIn,
+      paymentStatus: 'paid',
+      paymentGateway,
+      transactionId,
+      paidAt: new Date(),
+      receiptNumber,
+      status: 'confirmed',
+      notes,
+    });
+  } catch (err) {
+    // Roll back bed reservation if booking creation fails
+    await Bed.findByIdAndUpdate(bed._id, {
+      $set: { status: 'available', currentTenantId: null, notes: null },
+    });
+    throw err;
+  }
+
+  const populatedBooking = await Booking.findById(createdBooking._id)
+    .populate('propertyId', 'name address contactPhone contactEmail houseRulesSummary')
+    .populate('roomId', 'roomNumber floor sharingType isAC lockInMonths noticePeriodDays')
+    .populate('bedId', 'bedCode status')
+    .lean();
+
   res.status(201).json({
-    message: `Bed ${bed.bedCode} reserved successfully.`,
-    booking,
+    message: `Bed ${bed.bedCode} booked! Advance payment of ₹${breakdown.advanceAmount.toLocaleString(
+      'en-IN'
+    )} (${breakdown.advancePercent}%) confirmed.`,
+    booking: populatedBooking ?? createdBooking,
     bed,
+    advanceBreakdown: breakdown,
+    policy: ADVANCE_POLICY_SUMMARY,
   });
 }
 
@@ -211,14 +321,131 @@ export async function listMyBookings(req: AuthenticatedRequest, res: Response): 
     return;
   }
 
-  const bookings = await Booking.find({ userId: req.user._id })
-    .populate('propertyId', 'name address')
-    .populate('roomId', 'roomNumber sharingType isAC')
+  const bookings = await Booking.find({
+    $or: [
+      { userId: req.user._id },
+      { bookingType: 'reservation', leadEmail: req.user.email },
+    ],
+  })
+    .populate('propertyId', 'name address contactPhone contactEmail houseRulesSummary')
+    .populate('roomId', 'roomNumber floor sharingType isAC lockInMonths noticePeriodDays')
     .populate('bedId', 'bedCode status')
     .sort({ createdAt: -1 })
     .lean();
 
   res.json({ bookings });
+}
+
+export async function listReservations(_req: Request, res: Response): Promise<void> {
+  const reservations = await Booking.find({ bookingType: 'reservation' })
+    .populate('propertyId', 'name address')
+    .populate('roomId', 'roomNumber floor sharingType isAC lockInMonths noticePeriodDays')
+    .populate('bedId', 'bedCode status')
+    .populate('userId', 'name email phone')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  res.json({ reservations });
+}
+
+export async function cancelReservation(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+
+  const id = req.params.id;
+  if (typeof id !== 'string' || !Types.ObjectId.isValid(id)) {
+    res.status(400).json({ error: 'Invalid reservation ID.' });
+    return;
+  }
+
+  const parsed = cancelReservationSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid cancellation payload.' });
+    return;
+  }
+
+  const booking = await Booking.findOne({ _id: id, bookingType: 'reservation' });
+  if (!booking) {
+    res.status(404).json({ error: 'Room reservation not found.' });
+    return;
+  }
+
+  const isOwner =
+    booking.userId?.toString() === req.user._id.toString() ||
+    (!booking.userId && booking.leadEmail === req.user.email);
+  if (req.user.role !== 'admin' && !isOwner) {
+    res.status(403).json({ error: 'You can only cancel your own room reservations.' });
+    return;
+  }
+
+  if (booking.status === 'cancelled') {
+    res.status(409).json({ error: 'This reservation has already been cancelled.' });
+    return;
+  }
+  if (booking.status === 'checked_in' || booking.status === 'converted_to_resident') {
+    res.status(409).json({
+      error: 'Checked-in reservations cannot be cancelled here; please submit a move-out notice.',
+    });
+    return;
+  }
+
+  const advancePaid = booking.advanceAmount ?? 0;
+  const refund =
+    advancePaid > 0
+      ? calculateCancellationRefund({
+        advanceAmount: advancePaid,
+        moveInDate: booking.moveInDate ?? new Date(),
+      })
+      : {
+        daysBeforeMoveIn: 0,
+        refundPercent: 100,
+        retainedPercent: 0,
+        refundAmount: 0,
+        retainedAmount: 0,
+        tierLabel: 'No advance paid (free cancellation)',
+      };
+
+  booking.status = 'cancelled';
+  if (advancePaid > 0) {
+    booking.paymentStatus = refund.refundPercent === 100 ? 'refunded' : 'partially_refunded';
+  }
+  booking.refundPercent = refund.refundPercent;
+  booking.refundAmount = refund.refundAmount;
+  booking.cancelledAt = new Date();
+  if (parsed.data.reason) {
+    booking.cancellationReason = parsed.data.reason;
+  }
+  await booking.save();
+
+  if (booking.bedId) {
+    await Bed.findOneAndUpdate(
+      { _id: booking.bedId, status: 'reserved' },
+      { $set: { status: 'available', currentTenantId: null, notes: null } },
+      { new: true }
+    );
+  }
+
+  const populated = await Booking.findById(booking._id)
+    .populate('propertyId', 'name address')
+    .populate('roomId', 'roomNumber floor sharingType isAC')
+    .populate('bedId', 'bedCode status')
+    .lean();
+
+  res.json({
+    message:
+      advancePaid > 0
+        ? `Reservation cancelled. ${refund.refundPercent}% advance return (₹${refund.refundAmount.toLocaleString(
+          'en-IN'
+        )}) initiated.`
+        : 'Reservation cancelled and bed released.',
+    booking: populated ?? booking,
+    refund,
+  });
 }
 
 export async function listInvoices(req: AuthenticatedRequest, res: Response): Promise<void> {

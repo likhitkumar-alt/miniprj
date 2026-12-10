@@ -48,6 +48,14 @@ export interface UserProfile {
   checkInDate?: string | null;
   noticeEndDate?: string | null;
   mealOptOuts: Array<{ date: string; meals: MealSlot[] }>;
+  latePasses?: Array<{
+    date: string;
+    expectedReturnTime: string;
+    reason: string;
+    passCode: string;
+    status: 'approved';
+    createdAt: string;
+  }>;
 }
 
 export interface MenuItem {
@@ -201,6 +209,70 @@ export interface TourBookingData {
   status: 'pending' | 'confirmed' | 'completed' | 'converted_to_resident' | 'cancelled' | string;
   roomId?: { _id?: string; roomNumber: string; sharingType: SharingType; isAC: boolean } | null;
   createdAt: string;
+}
+
+export interface RoomReservationData {
+  _id: string;
+  bookingType: 'reservation';
+  propertyId?:
+    | {
+        _id: string;
+        name: string;
+        address?: PropertyData['address'];
+        contactPhone?: string;
+        contactEmail?: string;
+      }
+    | string
+    | null;
+  roomId?:
+    | {
+        _id: string;
+        roomNumber: string;
+        floor?: number;
+        sharingType: SharingType;
+        isAC: boolean;
+        lockInMonths?: number;
+        noticePeriodDays?: number;
+      }
+    | string
+    | null;
+  bedId?: { _id: string; bedCode: string; status: string } | string | null;
+  userId?: { _id: string; name: string; email: string; phone: string } | string | null;
+  leadName?: string;
+  leadEmail?: string;
+  leadPhone?: string;
+  moveInDate: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  moveInTotal?: number;
+  advancePercent?: number;
+  advanceAmount?: number;
+  remainingDueAtMoveIn?: number;
+  paymentStatus?: 'unpaid' | 'partial' | 'paid' | 'refunded' | 'partially_refunded';
+  paymentGateway?: 'razorpay_mock' | 'stripe_mock' | 'upi' | 'bank_transfer';
+  transactionId?: string;
+  paidAt?: string;
+  receiptNumber?: string;
+  refundPercent?: number;
+  refundAmount?: number;
+  cancelledAt?: string;
+  cancellationReason?: string;
+  status: 'pending' | 'confirmed' | 'checked_in' | 'cancelled' | 'completed' | 'converted_to_resident';
+  notes?: string;
+  createdAt: string;
+}
+
+export interface AdvancePolicyData {
+  advanceOptions: number[];
+  policy: {
+    adjustmentRule: string;
+    preMoveInRefundTiers: Array<{
+      window: string;
+      returnPercent: number;
+      note: string;
+    }>;
+    postCheckInDepositReturn: string;
+  };
 }
 
 export interface KnowledgeDocSummary {

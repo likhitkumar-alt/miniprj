@@ -38,6 +38,7 @@ function serializeUser(user: IUser) {
     checkInDate: user.checkInDate ?? null,
     noticeEndDate: user.noticeEndDate ?? null,
     mealOptOuts: user.mealOptOuts ?? [],
+    latePasses: user.latePasses ?? [],
   };
 }
 

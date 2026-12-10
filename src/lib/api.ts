@@ -1,4 +1,5 @@
 import type {
+  AdvancePolicyData,
   BedMatrixItem,
   DailyMenu,
   InvoiceData,
@@ -7,6 +8,7 @@ import type {
   MealSlot,
   PropertyData,
   RoomData,
+  RoomReservationData,
   TicketData,
   TourBookingData,
   UserProfile,
@@ -190,6 +192,11 @@ export const api = {
     const qs = search.toString();
     return apiFetch<{ rooms: RoomData[] }>(`/api/rooms${qs ? `?${qs}` : ''}`);
   },
+  getRoomById: (roomId: string) =>
+    apiFetch<{
+      room: RoomData;
+      beds: Array<{ _id: string; bedCode: string; status: string; expectedVacateDate?: string }>;
+    }>(`/api/rooms/${roomId}`),
   createRoom: (payload: {
     propertyId: string;
     roomNumber: string;
@@ -290,12 +297,67 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
-  reserveBed: (payload: { roomId: string; moveInDate: string; notes?: string }) =>
-    apiFetch<{ message: string }>('/api/bookings/reserve', {
+  getAdvancePolicy: () => apiFetch<AdvancePolicyData>('/api/bookings/advance-policy'),
+  reserveBed: (payload: {
+    roomId: string;
+    bedId?: string;
+    moveInDate: string;
+    advancePercent: 20 | 50 | 100;
+    paymentGateway: 'razorpay_mock' | 'stripe_mock' | 'upi';
+    leadName?: string;
+    leadEmail?: string;
+    leadPhone?: string;
+    notes?: string;
+  }) =>
+    apiFetch<{
+      message: string;
+      booking: RoomReservationData;
+      bed: { _id: string; bedCode: string; status: string };
+      advanceBreakdown: {
+        monthlyRent: number;
+        securityDeposit: number;
+        moveInTotal: number;
+        advancePercent: number;
+        advanceAmount: number;
+        remainingDueAtMoveIn: number;
+      };
+      policy: AdvancePolicyData['policy'];
+    }>('/api/bookings/reserve', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  listMyBookings: () =>
+    apiFetch<{ bookings: Array<RoomReservationData | TourBookingData> }>('/api/bookings/my'),
+  listReservations: () =>
+    apiFetch<{ reservations: RoomReservationData[] }>('/api/bookings/reservations'),
+  cancelReservation: (reservationId: string, reason?: string) =>
+    apiFetch<{
+      message: string;
+      booking: RoomReservationData;
+      refund: {
+        daysBeforeMoveIn: number;
+        refundPercent: number;
+        retainedPercent: number;
+        refundAmount: number;
+        retainedAmount: number;
+        tierLabel: string;
+      };
+    }>(`/api/bookings/reservations/${reservationId}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
+    }),
   listInvoices: () => apiFetch<{ invoices: InvoiceData[] }>('/api/bookings/invoices'),
+  createInvoice: (payload: {
+    userId: string;
+    billingMonth: string;
+    electricityUnits: number;
+    mealDeduction: number;
+    notes?: string;
+  }) =>
+    apiFetch<{ message: string; invoice: InvoiceData }>('/api/bookings/invoices', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   payInvoice: (
     invoiceId: string,
     paymentGateway: 'razorpay_mock' | 'stripe_mock' | 'upi'
@@ -348,6 +410,7 @@ export const api = {
     electricityUnits?: number;
     includeDeposit?: boolean;
     tourBookingId?: string;
+    reservationId?: string;
   }) =>
     apiFetch<{ message: string; invoice: InvoiceData }>('/api/residents/onboard', {
       method: 'POST',
@@ -361,6 +424,28 @@ export const api = {
         body: JSON.stringify(payload),
       }
     ),
+  requestLatePass: (payload: {
+    date: string;
+    expectedReturnTime: string;
+    reason: string;
+  }) =>
+    apiFetch<{
+      message: string;
+      latePass: NonNullable<UserProfile['latePasses']>[number];
+      latePasses: NonNullable<UserProfile['latePasses']>;
+    }>('/api/residents/me/late-pass', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  submitMoveOutNotice: (expectedVacateDate: string) =>
+    apiFetch<{ message: string; noticeEndDate: string }>('/api/residents/me/notice', {
+      method: 'POST',
+      body: JSON.stringify({ expectedVacateDate }),
+    }),
+  withdrawMoveOutNotice: () =>
+    apiFetch<{ message: string; noticeEndDate: null }>('/api/residents/me/notice', {
+      method: 'DELETE',
+    }),
 
   // Knowledge Base Manager (Admin)
   listKnowledgeDocs: () =>

@@ -27,7 +27,8 @@ function isPlaceholderUri(uri: string): boolean {
   return (
     uri.includes('<username>') ||
     uri.includes('<password>') ||
-    uri.includes('<cluster>')
+    uri.includes('<cluster>') ||
+    uri.includes('username:password@cluster.mongodb.net')
   );
 }
 

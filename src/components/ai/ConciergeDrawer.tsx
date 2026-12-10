@@ -30,7 +30,7 @@ interface ChatMessage {
 }
 
 const STARTER_PROMPTS = [
-  'Which AC rooms have vacant beds right now?',
+  'Which rooms have vacant beds right now?',
   'Explain the security deposit & 30-day notice refund policy.',
   'What is served for Wednesday dinner?',
   'Schedule a virtual video tour for a double room.',
@@ -54,7 +54,7 @@ export function ConciergeDrawer() {
     {
       id: 'welcome',
       role: 'model',
-      text: 'Hello! I am the HavenStay PG Concierge. Ask me about live room availability, deposit terms, weekly food menus, curfew policies, or say "schedule a tour" to book a visit.',
+      text: 'Hello! I am the Sai Teja Gents PG Concierge. Ask me about live room availability, advance & return % terms, weekly food menus, curfew policies, or say "schedule a tour" to book a visit.',
     },
   ]);
 
@@ -201,7 +201,7 @@ export function ConciergeDrawer() {
       {
         id: 'welcome',
         role: 'model',
-        text: 'Hello! I am the HavenStay PG Concierge. Ask me about live room availability, deposit terms, weekly food menus, curfew policies, or say "schedule a tour" to book a visit.',
+        text: 'Hello! I am the Sai Teja Gents PG Concierge. Ask me about live room availability, advance & return % terms, weekly food menus, curfew policies, or say "schedule a tour" to book a visit.',
       },
     ]);
   };

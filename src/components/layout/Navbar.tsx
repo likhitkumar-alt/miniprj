@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.tsx';
+import { useTheme } from '../../context/ThemeContext.tsx';
 import { Button } from '../ui/primitives.tsx';
 
 export function Navbar() {
   const { user, logout, openTourModal } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -22,23 +24,29 @@ export function Navbar() {
           to="/"
           className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
         >
-          HavenStay
+          Sai Teja Gents PG
         </Link>
 
         {/* Zone 2: 4-5 Single-line Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
           <Link to="/" className={navLinkClass('/')}>
             Overview
           </Link>
           <Link to="/rooms" className={navLinkClass('/rooms')}>
             Rooms
           </Link>
+          <Link to="/calculator" className={navLinkClass('/calculator')}>
+            Calculator
+          </Link>
           <Link to="/dining" className={navLinkClass('/dining')}>
             Dining
           </Link>
-          {user && (user.role === 'resident' || user.role === 'admin') && (
+          <Link to="/policies" className={navLinkClass('/policies')}>
+            Rules &amp; Info
+          </Link>
+          {user && (
             <Link to="/resident" className={navLinkClass('/resident')}>
-              Resident Portal
+              {user.role === 'guest' ? 'My Bookings' : 'Resident Portal'}
             </Link>
           )}
           {user && user.role === 'admin' && (
@@ -61,8 +69,21 @@ export function Navbar() {
           )}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Theme Toggle & Primary Action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
           <Button
             size="sm"
             onClick={() => openTourModal()}
@@ -90,12 +111,18 @@ export function Navbar() {
             <Link to="/rooms" onClick={() => setMobileOpen(false)} className="py-1.5">
               Rooms
             </Link>
+            <Link to="/calculator" onClick={() => setMobileOpen(false)} className="py-1.5">
+              Cost Calculator
+            </Link>
             <Link to="/dining" onClick={() => setMobileOpen(false)} className="py-1.5">
               Dining
             </Link>
-            {user && (user.role === 'resident' || user.role === 'admin') && (
+            <Link to="/policies" onClick={() => setMobileOpen(false)} className="py-1.5">
+              Rules &amp; Info
+            </Link>
+            {user && (
               <Link to="/resident" onClick={() => setMobileOpen(false)} className="py-1.5">
-                Resident Portal
+                {user.role === 'guest' ? 'My Bookings' : 'Resident Portal'}
               </Link>
             )}
             {user && user.role === 'admin' && (
